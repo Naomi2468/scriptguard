@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ScriptGuard — Continuity Intelligence</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <span class="brand-mark auth-mark">SG</span>
+      <p class="eyebrow">SCRIPTGUARD WORKSPACE</p>
+      <h2 id="authTitle">Welcome back</h2>
+      <p id="authCopy">Sign in to access your scripts, reviews, and production history.</p>
+      <form id="authForm">
+        <label id="nameField" class="hidden"><span>Name</span><input id="authName" autocomplete="name" /></label>
+        <label><span>Email</span><input id="authEmail" type="email" autocomplete="email" required /></label>
+        <label><span>Password</span><input id="authPassword" type="password" minlength="8" autocomplete="current-password" required /></label>
+        <button class="button primary" id="authSubmit" type="submit">Sign in</button>
+      </form>
+      <button class="text-button" id="authToggle">New to ScriptGuard? Create an account</button>
+      <p class="auth-note">Local MVP · Your scripts stay on this computer.</p>
+    </div>
+  </section>
+  <div class="shell hidden" id="appShell">
+    <aside class="sidebar">
+      <a class="brand" href="#">
+        <span class="brand-mark">SG</span>
+        <span><strong>ScriptGuard</strong><small>Continuity Intelligence</small></span>
+      </a>
+
+      <div class="side-label">WORKSPACE</div>
+      <nav id="nav">
+        <button class="nav-item" data-view="repository"><span>▦</span> Script Repository</button>
+        <button class="nav-item active" data-view="overview"><span>⌂</span> Overview</button>
+        <button class="nav-item" data-view="scenes"><span>▤</span> Scene Breakdown</button>
+        <button class="nav-item" data-view="breakdown"><span>◫</span> Production Breakdown</button>
+        <button class="nav-item" data-view="agent"><span>✦</span> AI Agent</button>
+        <button class="nav-item" data-view="risks"><span>△</span> Continuity Risks <b id="riskBadge">0</b></button>
+        <button class="nav-item" data-view="rules"><span>◎</span> Feedback Rules <b id="ruleBadge">0</b></button>
+        <button class="nav-item" data-view="checklist"><span>✓</span> Production Checklist</button>
+        <button class="nav-item" data-view="history"><span>◷</span> Change History</button>
+      </nav>
+
+      <div class="side-label">PROJECT</div>
+      <div class="project-card">
+        <span class="status-dot"></span>
+        <div><strong id="sideTitle">No script loaded</strong><small id="sideMeta">Upload a screenplay to begin</small></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <span>Rule Engine v0.1</span><span class="pill">Local MVP</span>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">SCRIPT CONTINUITY WORKSPACE</p>
+          <h1 id="pageTitle">Production Overview</h1>
+        </div>
+        <div class="header-actions">
+          <span class="user-chip" id="userChip"></span>
+          <button class="button ghost" id="loadSample">Load sample</button>
+          <label class="button primary" for="fileInput">Upload script</label>
+          <button class="button ghost" id="logoutButton">Sign out</button>
+          <input id="fileInput" type="file" accept=".txt,.fountain,.md,.pdf,.docx" hidden />
+        </div>
+      </header>
+
+      <section id="emptyState" class="empty-state">
+        <div class="film-frame">
+          <div class="frame-corner tl"></div><div class="frame-corner tr"></div>
+          <div class="frame-corner bl"></div><div class="frame-corner br"></div>
+          <span class="clapper">▰</span>
+        </div>
+        <p class="eyebrow">PRE-PRODUCTION, CHECKED</p>
+        <h2>Catch continuity problems<br />before the camera rolls.</h2>
+        <p>Upload a screenplay and ScriptGuard will map scenes, track characters and props, and surface questions for human review.</p>
+        <div class="dropzone" id="dropzone">
+          <strong>Drop your screenplay here</strong>
+          <span>TXT, Fountain, PDF, or DOCX · 12 MB max</span>
+        </div>
+        <button class="text-button" id="sampleLink">Or explore the sample screenplay →</button>
+      </section>
+
+      <section id="workspace" class="workspace hidden">
+        <div id="repository" class="view">
+          <div class="repository-head"><div><p class="eyebrow">SCRIPT LIBRARY</p><h2>Your script repository</h2><p>Open a saved screenplay and continue exactly where you left off.</p></div><label class="button primary" for="fileInput">Add screenplay</label></div>
+          <div id="repositoryGrid" class="repository-grid"></div>
+        </div>
+        <div id="overview" class="view active-view">
+          <div class="summary-grid" id="summaryGrid"></div>
+          <div class="two-column">
+            <article class="panel">
+              <div class="panel-head"><div><p class="eyebrow">PRODUCTION MAP</p><h3>Scenes by location</h3></div></div>
+              <div id="locationChart" class="bar-chart"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-head"><div><p class="eyebrow">CAST COVERAGE</p><h3>Character appearances</h3></div></div>
+              <div id="characterList" class="rank-list"></div>
+            </article>
+          </div>
+          <article class="panel attention-panel">
+            <div class="panel-head">
+              <div><p class="eyebrow">NEEDS ATTENTION</p><h3>Priority continuity questions</h3></div>
+              <button class="text-button" data-jump="risks">Review all →</button>
+            </div>
+            <div id="priorityRisks"></div>
+          </article>
+          <article class="panel feedback-panel">
+            <div class="panel-head">
+              <div><p class="eyebrow">HUMAN FEEDBACK LOOP</p><h3>Agent learning status</h3></div>
+              <span class="learning-badge" id="learningBadge">No project preferences yet</span>
+            </div>
+            <div id="feedbackStats" class="feedback-stats"></div>
+            <div id="preferenceList" class="preference-list"></div>
+            <button class="text-button manage-rules" data-jump="rules">Manage feedback rules →</button>
+          </article>
+        </div>
+
+        <div id="scenes" class="view">
+          <div class="toolbar"><p id="sceneIntro"></p><input id="sceneSearch" class="search" placeholder="Search scenes, characters, props…" /></div>
+          <div id="sceneGrid" class="scene-grid"></div>
+        </div>
+
+        <div id="breakdown" class="view">
+          <div class="breakdown-head">
+            <div><p class="eyebrow">BREAKDOWN SKILL</p><h2>Production breakdown</h2><p>Turn each scene into department-ready production requirements.</p></div>
+            <div id="breakdownSummary" class="breakdown-summary"></div>
+          </div>
+          <div class="toolbar"><p id="breakdownIntro"></p><select id="breakdownFilter" class="search"><option value="all">All complexity levels</option><option value="High">High complexity</option><option value="Medium">Medium complexity</option><option value="Low">Low complexity</option></select></div>
+          <div id="breakdownGrid" class="breakdown-grid"></div>
+        </div>
+
+        <div id="agent" class="view">
+          <div class="agent-hero">
+            <div><p class="eyebrow">HYBRID AGENT MODE</p><h2>AI analysis console</h2><p>The model plans which Skills to call, receives deterministic tool results, and returns schema-validated findings. Unsupported evidence is rejected before display.</p></div>
+            <button class="button primary" id="runAgent">Run AI Agent</button>
+          </div>
+          <div id="agentStatus" class="agent-status-grid"></div>
+          <article class="panel agent-flow"><div class="panel-head"><div><p class="eyebrow">EXECUTION TRACE</p><h3>How this run was produced</h3></div></div><div id="agentTrace"></div></article>
+          <div id="agentFindings" class="agent-findings"></div>
+        </div>
+
+        <div id="risks" class="view">
+          <div class="toolbar"><p>Automated findings are questions for the continuity team, not final decisions.</p><div class="filters" id="riskFilters"></div></div>
+          <div id="riskList" class="risk-list"></div>
+        </div>
+
+        <div id="rules" class="view">
+          <div class="rules-head">
+            <div><p class="eyebrow">PROJECT-SCOPED LEARNING</p><h2>Feedback rule manager</h2><p>Control how ScriptGuard applies your human review decisions to similar findings in this project.</p></div>
+            <span class="learning-badge" id="rulesActiveBadge">0 active rules</span>
+          </div>
+          <div class="rules-explainer">
+            <strong>Safe by design</strong>
+            <span>Pausing or deleting a rule stops future automatic decisions. Your original human reviews remain saved and auditable.</span>
+          </div>
+          <div id="rulesList" class="rules-list"></div>
+        </div>
+
+        <div id="checklist" class="view">
+          <div class="checklist-head">
+            <div><p class="eyebrow">SHOOT-DAY READY</p><h2>Production continuity checklist</h2><p>Keep the human in the loop. Confirm each item on set.</p></div>
+            <button class="button primary" id="downloadReport">Download report</button>
+          </div>
+          <div id="checklistScenes"></div>
+        </div>
+        <div id="history" class="view">
+          <div class="repository-head"><div><p class="eyebrow">AUDIT TRAIL</p><h2>Change history</h2><p>Human corrections, risk reviews, feedback rules, and saved scripts.</p></div></div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="/app.js?v=8"></script>
+</body>
+</html>
