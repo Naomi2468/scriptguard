@@ -30,6 +30,13 @@ function setAuthMode(mode){state.authMode=mode;const register=mode==='register';
 
 async function submitAuth(event){event.preventDefault();const body={name:$('#authName').value,email:$('#authEmail').value,password:$('#authPassword').value};const {response,data}=await api(`/api/${state.authMode==='register'?'register':'login'}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!response.ok)return showToast(data.error||'Could not sign in.');state.user=data.user;showApp();showToast(state.authMode==='register'?'Workspace created.':'Welcome back.');}
 
+async function tryDemo(){
+  const button=$('#tryDemo');button.disabled=true;button.textContent='Preparing demo…';
+  const {response,data}=await api('/api/demo',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  if(!response.ok){button.disabled=false;button.textContent='Try the interactive demo';return showToast(data.error||'Could not start the demo.');}
+  state.user=data.user;showApp();await loadSample();showToast('Demo workspace ready. Explore every feature.');
+}
+
 async function loadRepository(){const {response,data}=await api('/api/projects');if(!response.ok)return;state.projects=data.projects;renderRepository()}
 function renderRepository(){const grid=$('#repositoryGrid');grid.innerHTML=state.projects.map(p=>`<article class="repository-card"><div class="repo-icon">${escapeHtml(p.title.slice(0,2).toUpperCase())}</div><div><p class="eyebrow">${escapeHtml(p.filename.split('.').pop().toUpperCase())} SCREENPLAY</p><h3>${escapeHtml(p.title)}</h3><p>${p.scene_count} scenes · ${p.risk_count} findings</p><small>Updated ${escapeHtml(new Date(p.updated_at).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</small></div><button class="button primary" data-open-project="${p.id}">Open project</button></article>`).join('')||'<div class="empty-rules"><strong>Your repository is empty</strong><p>Upload a screenplay or load the sample project to begin.</p><button class="button primary" id="emptySample">Load sample screenplay</button></div>';}
 async function openProject(projectId){showToast('Opening saved project…');const {response,data}=await api('/api/project/load',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project_id:projectId})});if(!response.ok)return showToast(data.error||'Could not open project.');state.analysis=data;state.resolutions=Object.fromEntries(data.risks.map(r=>[r.id,r.review?.decision||'Open']));render();switchView('overview');showToast('Saved project opened.');}
@@ -284,6 +291,7 @@ $('#rulesList').addEventListener('click',e=>{const button=e.target.closest('[dat
 $('#downloadReport').addEventListener('click',downloadReport);
 $('#runAgent').addEventListener('click',runAgent);
 $('#authForm').addEventListener('submit',submitAuth);$('#authToggle').addEventListener('click',()=>setAuthMode(state.authMode==='login'?'register':'login'));
+$('#tryDemo').addEventListener('click',tryDemo);
 $('#logoutButton').addEventListener('click',async()=>{await api('/api/logout',{method:'POST'});state.user=null;state.analysis=null;showAuth();showToast('Signed out.');});
 $('#repositoryGrid').addEventListener('click',e=>{const open=e.target.closest('[data-open-project]');if(open)openProject(open.dataset.openProject);if(e.target.closest('#emptySample'))loadSample()});
 initialize();
