@@ -113,6 +113,14 @@ class FeedbackTests(unittest.TestCase):
         self.assertIsNotNone(project)
         self.assertNotIn("secure-pass-123", password)
 
+    def test_demo_sessions_are_isolated(self):
+        first_user, first_token = server.create_demo_session()
+        second_user, second_token = server.create_demo_session()
+        self.assertNotEqual(first_user["id"], second_user["id"])
+        self.assertNotEqual(first_user["email"], second_user["email"])
+        self.assertNotEqual(first_token, second_token)
+        self.assertEqual(first_user["name"], "Demo Visitor")
+
 
 if __name__ == "__main__":
     unittest.main()
