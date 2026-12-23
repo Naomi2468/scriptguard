@@ -1,97 +1,94 @@
 # ScriptGuard
 
-ScriptGuard is a human-in-the-loop AI pre-production assistant for screenplay analysis. It combines continuity checking, production breakdown, editable agent output, project-scoped feedback rules, local authentication, a screenplay repository, and an auditable change history.
+**Human-in-the-loop AI agent for screenplay production intelligence.**
 
-> Portfolio project demonstrating hybrid AI-agent orchestration, strict tool calling, grounded Structured Outputs, and human-reviewed production workflows.
+ScriptGuard turns screenplays into structured production breakdowns and evidence-backed continuity findings. It combines deterministic parsing with an optional LLM agent, strict tool calling, schema-validated outputs, grounding checks, and human review.
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB) ![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E) ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57) ![License](https://img.shields.io/badge/License-MIT-green)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![OpenAI](https://img.shields.io/badge/OpenAI-Responses_API-412991?logo=openai&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-12_passing-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-black)
 
-## Features
+## Product highlights
 
-- Upload TXT, Fountain, Markdown, PDF, or DOCX screenplays.
-- Parse scenes, characters, locations, props, wardrobe, and physical states.
-- Generate production breakdowns for cast, props, vehicles, SFX, stunts, animals, extras, departments, flags, and complexity.
-- Detect continuity and scheduling questions with traceable evidence.
-- Let humans correct breakdowns and review agent findings.
-- Learn transparent, project-scoped feedback rules that users can pause or delete.
-- Register and sign in with locally hashed passwords and secure session cookies.
-- Save screenplays in a user-isolated project repository and reopen them later.
-- Record an audit trail of saved scripts, reviews, corrections, and rule changes.
-- Export a Markdown production analysis report.
-- Optionally run a Responses API agent that plans and calls strict function tools, returns JSON-Schema-constrained findings, and rejects evidence not grounded in the screenplay.
+- **Production breakdown** — extracts cast, props, wardrobe, vehicles, SFX, stunts, locations, departments, and scheduling flags.
+- **Continuity intelligence** — surfaces scene-to-scene inconsistencies with traceable screenplay evidence.
+- **Controlled agent workflow** — plans and invokes narrow tools through the OpenAI Responses API using strict function schemas.
+- **Grounded outputs** — rejects unsupported claims when the cited evidence cannot be verified against the source screenplay.
+- **Human-in-the-loop review** — lets users confirm, dismiss, resolve, or intentionally accept findings and correct extracted breakdown data.
+- **Feedback rules** — converts approved corrections into transparent, project-scoped rules that can be paused or removed.
+- **Auditable workspace** — includes authentication, a screenplay repository, saved revisions, and a complete activity history.
 
-## Tech stack
+## Agent architecture
 
-- Backend: Python standard library HTTP server
-- Database: SQLite
-- Frontend: HTML, CSS, vanilla JavaScript
-- Parsing: rule-based screenplay and production entity extraction
-- Documents: `pypdf` and `python-docx`
-- AI mode: OpenAI Responses API, strict function calling, Structured Outputs
-- Tests: Python `unittest`
+```text
+Screenplay
+    ↓
+Parser + deterministic analysis
+    ↓
+Agent planner
+    ├── inspect_production_breakdown
+    └── inspect_continuity_risks
+    ↓
+Structured Output (JSON Schema)
+    ↓
+Grounding Validator
+    ↓
+Human Review + Feedback Rules
+```
 
-## Run locally
+The system remains fully usable in deterministic fallback mode when no API key is configured.
+
+## Technical design
+
+| Layer | Implementation |
+|---|---|
+| Agent | OpenAI Responses API, strict tool calling, Structured Outputs |
+| Backend | Python HTTP API |
+| Frontend | HTML, CSS, vanilla JavaScript |
+| Data | SQLite with user- and project-scoped access |
+| Documents | TXT, Fountain, Markdown, PDF, DOCX |
+| Quality | Grounding validation, audit trail, 12 automated tests |
+
+## Quick start
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/scriptguard.git
+git clone https://github.com/Naomi2468/scriptguard.git
 cd scriptguard
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python server.py
+python3 server.py
 ```
 
-Windows activation: `.venv\Scripts\activate`
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765), create an account, and load the sample screenplay from `examples/`.
 
-Open <http://127.0.0.1:8765>, create an account, and load the sample screenplay.
-
-Optional AI Agent mode:
+### Optional AI mode
 
 ```bash
 export OPENAI_API_KEY="your-api-key"
 export OPENAI_MODEL="gpt-5-mini"
-python server.py
+python3 server.py
 ```
 
-Without an API key, every deterministic feature continues to work and the UI clearly labels the system as rule fallback mode.
+Never commit API keys. Without a key, ScriptGuard automatically uses its deterministic analysis pipeline.
 
-## Run tests
+## Tests
 
 ```bash
-python -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -v
 ```
 
-## Architecture
+## Deployment
 
-```text
-Browser UI
-   ├── Authentication + Script Repository
-   ├── Scene / Production Breakdown
-   ├── Continuity Review + Feedback Rules
-   └── Change History + Report Export
-        ↓
-Python HTTP API
-   ├── Screenplay parser and rule engine
-   ├── Human-edit enrichment layer
-   └── Session and project authorization
-        ↓
-SQLite: users, projects, reviews, corrections, rules, activity log
-```
+The included `render.yaml` supports deployment as a Render web service. For durable production storage, replace the local SQLite database with a managed database or persistent disk.
 
-## Deploy
+## Design boundaries
 
-The repository includes `render.yaml` for one-click Render deployment. See [DEPLOYMENT_GUIDE_CN.md](DEPLOYMENT_GUIDE_CN.md) for step-by-step Chinese instructions.
-
-For the model, prompt, tool-calling loop, Structured Outputs, and hallucination evaluation design, see [AGENT_ARCHITECTURE_CN.md](AGENT_ARCHITECTURE_CN.md).
-
-Resume-ready project descriptions and competency mapping are available in [RESUME_PROJECT_DESCRIPTION_CN.md](RESUME_PROJECT_DESCRIPTION_CN.md).
-
-## Privacy and limitations
-
-- The current analysis engine is deterministic and rule-based; it does not send screenplays to an external AI API.
-- Automated findings are production questions, not authoritative production decisions.
-- SQLite is appropriate for this portfolio MVP. A multi-instance production service should migrate to PostgreSQL.
-- A free Render instance has an ephemeral filesystem, so saved accounts and scripts may reset. Use a persistent disk or managed database for durable data.
+- Findings are production-review prompts, not authoritative production decisions.
+- Grounding verifies evidence presence; human review remains the final decision layer.
+- SQLite is intentionally used for this portfolio MVP and single-instance deployment.
 
 ## License
 
