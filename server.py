@@ -139,6 +139,19 @@ def login_user(email: str, password: str) -> tuple[dict, str]:
     return {"id": row["id"], "name": row["name"], "email": row["email"]}, token
 
 
+def create_demo_session() -> tuple[dict, str]:
+    """Create an isolated, disposable workspace for a portfolio visitor."""
+    suffix = secrets.token_hex(8)
+    user = create_user("Demo Visitor", f"demo-{suffix}@scriptguard.local", secrets.token_urlsafe(24))
+    token = secrets.token_urlsafe(32)
+    with db() as connection:
+        connection.execute(
+            "INSERT INTO sessions(token,user_id,created_at) VALUES(?,?,?)",
+            (token, user["id"], datetime.now(timezone.utc).isoformat()),
+        )
+    return user, token
+
+
 def save_project(user_id: int, project_id: str, filename: str, raw: bytes, analysis: dict) -> None:
     now = datetime.now(timezone.utc).isoformat()
     with db() as connection:
@@ -408,6 +421,10 @@ class Handler(SimpleHTTPRequestHandler):
             if self.path == "/api/login":
                 user, token = login_user(body.get("email", ""), body.get("password", ""))
                 self._json(200, {"user": user}, f"sg_session={token}; HttpOnly; SameSite=Strict; Path=/")
+                return
+            if self.path == "/api/demo":
+                user, token = create_demo_session()
+                self._json(200, {"user": user, "demo": True}, f"sg_session={token}; HttpOnly; SameSite=Strict; Path=/")
                 return
             if self.path == "/api/logout":
                 cookies = SimpleCookie(self.headers.get("Cookie", "")); token = cookies.get("sg_session")

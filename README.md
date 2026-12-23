@@ -4,10 +4,14 @@
 
 ScriptGuard turns screenplays into structured production breakdowns and evidence-backed continuity findings. It combines deterministic parsing with an optional LLM agent, strict tool calling, schema-validated outputs, grounding checks, and human review.
 
+[![Try the Live Demo](https://img.shields.io/badge/Try_Live_Demo-scriptguard--bz4e.onrender.com-176847?style=for-the-badge)](https://scriptguard-bz4e.onrender.com)
+
+> Click **Try the interactive demo** to open an isolated workspace with a sample screenplay—no account required.
+
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![OpenAI](https://img.shields.io/badge/OpenAI-Responses_API-412991?logo=openai&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-12_passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-13_passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-black)
 
 ## Product highlights
